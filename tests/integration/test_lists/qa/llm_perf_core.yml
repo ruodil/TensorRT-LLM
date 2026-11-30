@@ -20,6 +20,8 @@ llm_perf_core:
 # 12: VR200 single-node test cases
 # 13: B300, GB300 (SM103), single-node tests with >260 GiB per GPU
 # 14: B200, GB200 (SM100), GLM-5.3-Flash NVFP4 TP4/EP4
+# 15: GB300 opt-in aggregated perf-sanity cases
+# 16: B200 opt-in aggregated perf-sanity cases
 # ===============================================================================
 
 
@@ -494,3 +496,46 @@ llm_perf_core:
   - perf/test_perf.py::test_perf[glm_5.3_flash_nvfp4-serve-pytorch-streaming-float4-maxbs:64-maxnt:16384-kv_frac:0.5-input_output_len:1024,1024-reqs:320-con:64-ep:4-tp:4-gpus:4-cfg:glm53_flash_nvfp4] TIMEOUT(120)
   - perf/test_perf.py::test_perf[glm_5.3_flash_nvfp4_mtp-serve-pytorch-streaming-float4-maxbs:64-maxnt:16384-kv_frac:0.5-input_output_len:1024,1024-reqs:5-con:1-ep:4-tp:4-gpus:4-cfg:glm53_flash_nvfp4,decoding_type=MTP,max_draft_len=3] TIMEOUT(120)
   - perf/test_perf.py::test_perf[glm_5.3_flash_nvfp4_mtp-serve-pytorch-streaming-float4-maxbs:64-maxnt:16384-kv_frac:0.5-input_output_len:1024,1024-reqs:320-con:64-ep:4-tp:4-gpus:4-cfg:glm53_flash_nvfp4,decoding_type=MTP,max_draft_len=3] TIMEOUT(120)
+
+
+# 15: GB300 opt-in aggregated perf-sanity cases.
+- condition:
+    terms:
+      perf_multinode: true
+    wildcards:
+      gpu:
+      - 'gb300'
+  tests:
+  - perf/test_perf_sanity.py::test_e2e[aggr-gb300_nemotron_ultra_v3_fp4_grace_blackwell-nemotron_ultra_v3_fp4_tep4_mtp6_50k2k]
+  - perf/test_perf_sanity.py::test_e2e[aggr-gb300_nemotron_ultra_v3_fp4_grace_blackwell-nemotron_ultra_v3_fp4_dep4_mtp3_50k2k]
+  - perf/test_perf_sanity.py::test_e2e[aggr-gb300_nemotron_ultra_v3_fp4_grace_blackwell-nemotron_ultra_v3_fp4_dep4_mtp0_50k2k]
+  - perf/test_perf_sanity.py::test_e2e[aggr-ctx_only-gb300_nemotron-ultra-v3-fp4_8k64k_con1_ctx1_dep4_gen1_tep4_eplb0_mtp5_ccb-NIXL]
+  - perf/test_perf_sanity.py::test_e2e[aggr-ctx_only-gb300_nemotron-ultra-v3-fp4_8k64k_con9832_ctx1_dep4_gen8_dep8_eplb0_mtp3_ccb-NIXL]
+  - perf/test_perf_sanity.py::test_e2e[aggr-ctx_only-gb300_nemotron-ultra-v3-fp4_50k2k_con12_ctx1_dep4_gen6_tep4_eplb0_mtp6_ccb-NIXL]
+  - perf/test_perf_sanity.py::test_e2e[aggr-ctx_only-gb300_nemotron-ultra-v3-fp4_50k2k_con1197_ctx16_dep4_gen1_dep8_eplb0_mtp3_ccb-NIXL]
+  - perf/test_perf_sanity.py::test_e2e[aggr-gen_only_no_context-gb300_nemotron-ultra-v3-fp4_8k64k_con1_ctx1_dep4_gen1_tep4_eplb0_mtp5_ccb-NIXL]
+  - perf/test_perf_sanity.py::test_e2e[aggr-gen_only_no_context-gb300_nemotron-ultra-v3-fp4_50k2k_con12_ctx1_dep4_gen6_tep4_eplb0_mtp6_ccb-NIXL]
+  - perf/test_perf_sanity.py::test_e2e[aggr-ctx_only-gb300_deepseek-v4-pro-fp4_8k1k_con8_ctx1_dep4_gen4_tep8_eplb0_mtp3_ccb-NIXL]
+  - perf/test_perf_sanity.py::test_e2e[aggr-ctx_only-gb300_deepseek-v4-pro-fp4_8k1k_con180_ctx3_dep4_gen1_dep32_eplb384_mtp3_ccb-NIXL]
+  - perf/test_perf_sanity.py::test_e2e[aggr-ctx_only-gb300_deepseek-v4-pro-fp4_8k1k_con666_ctx6_dep4_gen1_dep16_eplb384_mtp3_ccb-NIXL]
+  - perf/test_perf_sanity.py::test_e2e[aggr-ctx_only-gb300_deepseek-v4-pro-fp4_8k1k_con4301_ctx12_dep4_gen1_dep8_eplb384_mtp1_ccb-NIXL]
+  - perf/test_perf_sanity.py::test_e2e[aggr-gen_only_no_context-gb300_deepseek-v4-pro-fp4_8k1k_con8_ctx1_dep4_gen4_tep8_eplb0_mtp3_ccb-NIXL]
+  - perf/test_perf_sanity.py::test_e2e[aggr-gen_only_no_context-gb300_deepseek-v4-pro-fp4_8k1k_con180_ctx3_dep4_gen1_dep32_eplb384_mtp3_ccb-NIXL]
+  - perf/test_perf_sanity.py::test_e2e[aggr-gen_only_no_context-gb300_deepseek-v4-pro-fp4_8k1k_con666_ctx6_dep4_gen1_dep16_eplb384_mtp3_ccb-NIXL]
+  - perf/test_perf_sanity.py::test_e2e[aggr-gen_only_no_context-gb300_deepseek-v4-pro-fp4_8k1k_con4301_ctx12_dep4_gen1_dep8_eplb384_mtp1_ccb-NIXL]
+
+
+# 16: B200 opt-in aggregated perf-sanity cases.
+- condition:
+    terms:
+      perf_multinode: true
+    wildcards:
+      gpu:
+      - 'b200'
+  tests:
+  - perf/test_perf_sanity.py::test_e2e[aggr-qwen3_5_397b_fp4_blackwell-qwen3_5_397b_fp4_dep8_8k1k]
+  - perf/test_perf_sanity.py::test_e2e[aggr-qwen3_5_397b_fp4_blackwell-qwen3_5_397b_fp4_dep8_mtp3_8k1k]
+  - perf/test_perf_sanity.py::test_e2e[aggr-qwen3_5_397b_fp4_blackwell-qwen3_5_397b_fp4_tep4_mtp3_8k1k]
+  - perf/test_perf_sanity.py::test_e2e[aggr-qwen3_5_397b_fp4_blackwell-qwen3_5_397b_fp4_tp4_8k1k]
+  - perf/test_perf_sanity.py::test_e2e[aggr-qwen3_8_flash_next_fp4_blackwell-qwen3_8_flash_next_fp4_tp1_mtp3_8k1k]
+  - perf/test_perf_sanity.py::test_e2e[aggr-gemma4_26b_a4b_nvfp4_blackwell-gemma4_26b_a4b_nvfp4_tp1_1k1k]

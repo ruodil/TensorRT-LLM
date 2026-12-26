@@ -1,0 +1,56 @@
+# Copyright (c) 2026, NVIDIA CORPORATION. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+version: 0.0.1
+llm_lwb_module_perf:
+# ===============================================================================
+# LWB Multi-Workload Pareto & Dual-Pass Module Probe QA Test List
+#
+# Hardware tiers:
+#   1: B200, GB200 (SM100, >=4 GPUs) -- full-model sweeps for models <=180 GiB/GPU
+#   2: B300, GB300 (SM103, >=4 GPUs, >260 GiB/GPU) -- full GLM/DS + Kimi prefix diff
+#   3: B300, GB300, VR200 (SM103/107, >=8 GPUs) -- full 93L Kimi-K3.1-Pro
+# ===============================================================================
+
+# 1: B200, GB200 (SM100, >=4 GPUs)
+- condition:
+    ranges:
+      system_gpu_count:
+        gte: 4
+      compute_capability:
+        gte: 10.0
+        lte: 10.0
+  tests:
+  - perf/lwb_perf/test_lwb_pareto.py::test_lwb_pareto_sweep[glm_5_3_flash_nvfp4-full_45l-tp4_ep1] TIMEOUT(30)
+  - perf/lwb_perf/test_lwb_pareto.py::test_lwb_pareto_sweep[deepseek_v4_1_flash_nvfp4-full_40l-tp4_ep2] TIMEOUT(30)
+
+# 2: B300, GB300 (SM103, >=4 GPUs, >260 GiB/GPU)
+- condition:
+    ranges:
+      system_gpu_count:
+        gte: 4
+      compute_capability:
+        gte: 10.3
+        lte: 10.3
+      gpu_memory:
+        gt: 266240
+  tests:
+  - perf/lwb_perf/test_lwb_pareto.py::test_lwb_pareto_sweep[glm_5_3_flash_nvfp4-full_45l-tp4_ep1] TIMEOUT(30)
+  - perf/lwb_perf/test_lwb_pareto.py::test_lwb_pareto_sweep[deepseek_v4_1_flash_nvfp4-full_40l-tp4_ep2] TIMEOUT(30)
+  # Kimi-K3.1-Pro 4-GPU prefix differential pair (exact 4-layer KDA+MLA period)
+  - perf/lwb_perf/test_lwb_pareto.py::test_lwb_pareto_sweep[kimi_k3_1_pro-prefix_12l-tp4_ep4] TIMEOUT(30)
+  - perf/lwb_perf/test_lwb_pareto.py::test_lwb_pareto_sweep[kimi_k3_1_pro-prefix_16l-tp4_ep4] TIMEOUT(30)
+
+# 3: B300, GB300, VR200 (SM103/107, >=8 GPUs)
+- condition:
+    terms:
+      compute_capability:
+      - 10.3
+      - 10.7
+    ranges:
+      system_gpu_count:
+        gte: 8
+      gpu_memory:
+        gt: 266240
+  tests:
+  - perf/lwb_perf/test_lwb_pareto.py::test_lwb_pareto_sweep[kimi_k3_1_pro-full_93l-tp8_ep8] TIMEOUT(45)
